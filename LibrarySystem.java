@@ -1,4 +1,5 @@
 import java.util.Scanner;
+import java.util.InputMismatchException;
 
 public class LibrarySystem {
     private static Book[][] books = new Book[5][5];
@@ -10,7 +11,6 @@ public class LibrarySystem {
         Book book1 = new Book("To Kill a Mockingbird", "Harper Lee", 1960, "9780060935467");
         Book book2 = new Book("1984", "George Orwell", 1949, "9780451524935");
 
-
         book1.display();
         book2.display();
 
@@ -19,7 +19,13 @@ public class LibrarySystem {
         char choice;
         do {
             menu();
-            choice = A.next().toUpperCase().charAt(0);
+            String input = A.next();
+            if (input.isEmpty()) {
+                choice = ' ';
+            } else {
+                choice = input.toUpperCase().charAt(0);
+            }
+            A.nextLine(); 
 
             switch (choice) {
                 case 'A':
@@ -40,7 +46,6 @@ public class LibrarySystem {
         } while (choice != 'E');
     }
 
-
     private static void menu() {
         System.out.println("\n--- Library Menu ---");
         System.out.println("A - Add Book");
@@ -50,14 +55,29 @@ public class LibrarySystem {
         System.out.print("Choose an option: ");
     }
 
-
     private static void addBook() {
-        A.nextLine();
-        System.out.print("Enter row (0-4): ");
-        int row = A.nextInt();
-        System.out.print("Enter column (0-4): ");
-        int col = A.nextInt();
-        A.nextLine();
+        int row = -1, col = -1;
+        int year = -1;
+        boolean validInput = false;
+
+        while (!validInput) {
+            try {
+                System.out.print("Enter row (0-4): ");
+                row = A.nextInt();
+                System.out.print("Enter column (0-4): ");
+                col = A.nextInt();
+
+                if (row >= 0 && row < 5 && col >= 0 && col < 5) {
+                    validInput = true;
+                } else {
+                    System.out.println("Invalid row or column. Please enter a value between 0 and 4.");
+                }
+            } catch (InputMismatchException e) {
+                System.out.println("Invalid input! Please enter a number for the row and column.");
+                A.nextLine(); 
+            }
+        }
+        A.nextLine(); 
 
         if (books[row][col] != null) {
             System.out.println("There's already a book in this slot!");
@@ -68,16 +88,26 @@ public class LibrarySystem {
         String title = A.nextLine();
         System.out.print("Enter author: ");
         String author = A.nextLine();
-        System.out.print("Enter year: ");
-        int year = A.nextInt();
-        A.nextLine();
+
+        validInput = false;
+        while (!validInput) {
+            try {
+                System.out.print("Enter year: ");
+                year = A.nextInt();
+                validInput = true;
+            } catch (InputMismatchException e) {
+                System.out.println("Invalid input! Please enter a number for the year.");
+                A.nextLine(); 
+            }
+        }
+        A.nextLine(); 
+
         System.out.print("Enter ISBN: ");
         String isbn = A.nextLine();
 
         books[row][col] = new Book(title, author, year, isbn);
         System.out.println("Book added successfully!");
     }
-
 
     private static void searchBook() {
         A.nextLine();
@@ -99,7 +129,6 @@ public class LibrarySystem {
             System.out.println("Book not found!");
         }
     }
-
 
     private static void displayBooks() {
         System.out.println("\n--- Books in Library ---");
